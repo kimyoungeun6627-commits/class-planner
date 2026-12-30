@@ -160,6 +160,18 @@ let P = load('cp-plan', null) || PLAN.map(r => r.slice());
 // 공유 데이터 (Apps Script에서 가져옴)
 let shared = { questions: [], studentQuestions: [], answers: [] };
 
+// 링크에 들어 있는 학급 코드(?c=...)를 저장하고 주소에서 지웁니다
+(function(){
+  const p = new URLSearchParams(location.search);
+  const c = p.get('c');
+  if (c) {
+    localStorage.setItem('cp-code', c);
+    p.delete('c');
+    const q = p.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  }
+})();
+
 // ===== 화면 전환 =====
 const isStudent = location.hash === '#student';
 function showView(student) {
@@ -175,6 +187,7 @@ $('switchView').addEventListener('click', () => {
 
 // ===== 설정 =====
 $('codeIn').value = code();
+if (isStudent && code()) $('codeIn').closest('.row').hidden = true;
 $('nameIn').value = myName();
 $('saveCode').addEventListener('click', () => { localStorage.setItem('cp-code', $('codeIn').value.trim()); fetchAll(); });
 $('saveName').addEventListener('click', () => { localStorage.setItem('cp-name', $('nameIn').value.trim()); setStatus('이름 저장됨'); });
